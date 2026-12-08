@@ -1,5 +1,4 @@
 import {Game} from './game.js';
-import {drawAdventurer} from './player.js';
 
 const game=new Game();
 const start=document.querySelector('#start-button');
@@ -36,14 +35,6 @@ document.querySelector('#mute-button').addEventListener('click',e=>{
 document.querySelector('#pause-menu-mute').addEventListener('click',e=>{
   const enabled=game.audio.toggle(); e.currentTarget.textContent=`SOUND: ${enabled?'ON':'OFF'}`;
 });
-
-const introCanvas=document.querySelector('#intro-character');
-const introCtx=introCanvas.getContext('2d');
-introCtx.imageSmoothingEnabled=false;
-introCtx.save();
-introCtx.scale(2.7,2.7);
-drawAdventurer(introCtx,{w:42,h:62,vx:0,facing:1},performance.now(),false);
-introCtx.restore();
 
 function orientationHint(){
   document.querySelector('#rotation-hint').classList.toggle('hidden',!(matchMedia('(pointer: coarse)').matches&&innerHeight>innerWidth));

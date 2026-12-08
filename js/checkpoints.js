@@ -1,19 +1,20 @@
 export const checkpoints = [
   Object.freeze({id:'home',name:'HOME',location:'HOME TERRITORY',panel:'home',interactionRadius:115,
-    flagPosition:Object.freeze({x:300,y:760}),interactionPosition:Object.freeze({x:390,y:760})}),
+    planetCenterX:300,flagPosition:Object.freeze({x:780,y:760}),interactionPosition:Object.freeze({x:780,y:760})}),
   Object.freeze({id:'about',name:'ABOUT ME',location:'ABOUT ME GROVE',panel:'about',interactionRadius:115,
-    flagPosition:Object.freeze({x:1450,y:760}),interactionPosition:Object.freeze({x:1360,y:760})}),
+    planetCenterX:1360,flagPosition:Object.freeze({x:1745,y:760}),interactionPosition:Object.freeze({x:1745,y:760})}),
   Object.freeze({id:'projects',name:'MY PROJECTS',location:'PROJECT FOREST',panel:'projects',interactionRadius:115,
-    flagPosition:Object.freeze({x:2600,y:760}),interactionPosition:Object.freeze({x:2500,y:760})}),
+    planetCenterX:2500,flagPosition:Object.freeze({x:2885,y:760}),interactionPosition:Object.freeze({x:2885,y:760})}),
   Object.freeze({id:'skills',name:'MY SKILLS',location:'SKILLS PEAK',panel:'skills',interactionRadius:115,
-    flagPosition:Object.freeze({x:3750,y:760}),interactionPosition:Object.freeze({x:3650,y:760})}),
+    planetCenterX:3650,flagPosition:Object.freeze({x:4035,y:760}),interactionPosition:Object.freeze({x:4035,y:760})}),
   Object.freeze({id:'contact',name:'CONTACT',location:'CONTACT LIGHTHOUSE',panel:'contact',interactionRadius:115,
-    flagPosition:Object.freeze({x:4900,y:760}),interactionPosition:Object.freeze({x:4800,y:760})})
+    planetCenterX:4800,flagPosition:Object.freeze({x:5185,y:760}),interactionPosition:Object.freeze({x:5185,y:760})})
 ];
 
-export function nearestCheckpoint(player,maxDistance=100) {
+export function nearestCheckpoint(player,planetId,maxDistance=100) {
   let nearest=null, distance=maxDistance;
   for(const c of checkpoints){
+    if(c.id!==planetId)continue;
     const dx=(player.x+player.w/2)-c.interactionPosition.x;
     const dy=(player.y+player.h)-c.interactionPosition.y;
     const d=Math.hypot(dx,dy);

@@ -1,6 +1,6 @@
 import {Player} from './player.js';
 import {Camera} from './camera.js';
-import {WORLD_WIDTH,WORLD_HEIGHT,getPlatforms,getPlanetBounds,drawWorld,drawRocketSite,drawSpacecraft} from './world.js';
+import {WORLD_WIDTH,WORLD_HEIGHT,getPlatforms,getPlanetBounds,drawWorld,drawPlanetSurface,drawRocketSite,drawSpacecraft} from './world.js';
 import {moveAndCollide} from './physics.js';
 import {checkpoints,nearestCheckpoint,drawCheckpoints} from './checkpoints.js';
 import {Teleport} from './teleport.js';
@@ -139,7 +139,7 @@ export class Game {
       }
       return;
     }
-    const checkpoint=nearestCheckpoint(this.player,110);
+    const checkpoint=nearestCheckpoint(this.player,this.currentPlanet,110);
     if(checkpoint)this.openCheckpoint(checkpoint);
   }
   openCheckpoint(checkpoint){
@@ -267,7 +267,7 @@ export class Game {
       const hint=this.rocketMode==='idle'?'INTERACT — ROCKET STATION':this.rocketMode==='ready'||this.rocketMode==='docked'?'INTERACT — BOARD SHIP':this.rocketMode==='boarded'?'EXIT SHIP':'LAUNCH SEQUENCE';
       this.ui.showHint(`${mobile?'TAP E': 'E'} — ${hint}`);
     }else{
-      const nearby=nearestCheckpoint(this.player,110);
+      const nearby=nearestCheckpoint(this.player,this.currentPlanet,110);
       this.ui.showHint(nearby?(mobile?`TAP INTERACT — ${nearby.name}`:`E — INTERACT — ${nearby.name}`):'');
     }
     const prompt=document.querySelector('#rocket-prompt-copy');
@@ -278,7 +278,7 @@ export class Game {
         emerging:['The launch bay is opening. Board when ready.','PLANET MAP'],
         ready:['The ship is ready. Press E nearby to board.','BOARD SHIP'],
         boarding:['Boarding sequence in progress.','PLANET MAP'],
-        boarded:['Press F to chart a course to another planet.','OPEN PLANET MAP'],
+        boarded:['Planet map ready — choose your destination.','OPEN PLANET MAP'],
         launching:['Engines active — destination arrival underway.','IN TRANSIT'],
         docked:['Explore this world, then press E near the ship to travel.','BOARD SHIP']
       };
@@ -289,10 +289,11 @@ export class Game {
   getDockX(){
     if(this.currentPlanet==='home')return 950;
     const checkpoint=checkpoints.find(c=>c.id===this.currentPlanet);
-    return Math.min(WORLD_WIDTH-150,(checkpoint?.interactionPosition.x||390)+190);
+    return Math.min(WORLD_WIDTH-150,(checkpoint?.planetCenterX||390)+190);
   }
   getPlanetCenterX(){
-    return checkpoints.find(c=>c.id===this.currentPlanet)?.interactionPosition.x||300;
+    const checkpoint=checkpoints.find(c=>c.id===this.currentPlanet);
+    return checkpoint?.planetCenterX??checkpoint?.interactionPosition.x??300;
   }
   isNearDock(){
     if(this.rocketMode==='boarded')return true;
@@ -314,6 +315,7 @@ export class Game {
         this.player.inShip=true;
         this.player.astronaut=true;
         this.player.boardingProgress=0;
+        this.openTeleportMap();
       }
     }
     if(!this.spaceTravel)return;
@@ -371,7 +373,7 @@ export class Game {
     drawRocketSite(ctx,this.camera,time,dockX,760,this.rocketMode,this.rocketProgress,this.player.inShip,this.currentPlanet==='home'?'#9b75c9':'#7adbf3');
     ctx.save();
     ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-    const nearby=nearestCheckpoint(this.player,110);
+    const nearby=nearestCheckpoint(this.player,this.currentPlanet,110);
     drawCheckpoints(ctx,this.camera,time,this.discovered,nearby?.id||null,this.currentPlanet);
     ctx.restore();
 
@@ -453,6 +455,7 @@ export class Game {
       const radius=18+Math.min(1,(elapsed-1.8)/2.3)*72;
       const planetX=innerWidth*.82,planetY=innerHeight*.63;
       ctx.fillStyle=palette[0];ctx.beginPath();ctx.arc(planetX,planetY,radius,0,Math.PI*2);ctx.fill();
+      if(this.spaceTravel.destination!=='home')drawPlanetSurface(ctx,this.spaceTravel.destination,planetX,planetY,radius/62);
       ctx.fillStyle=palette[1];ctx.fillRect(planetX-radius*.55,planetY-radius*.2,radius*.7,Math.max(4,radius*.16));
       ctx.fillRect(planetX+radius*.12,planetY+radius*.37,radius*.42,Math.max(4,radius*.13));
       ctx.strokeStyle=`${palette[1]}99`;ctx.lineWidth=2;

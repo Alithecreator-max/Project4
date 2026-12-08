@@ -92,6 +92,7 @@ function drawPlanetWorld(ctx,camera,time,planet,centerX){
   ctx.beginPath();ctx.ellipse(orbX,190,135,36,-.16,0,Math.PI*2);ctx.stroke();
   ctx.fillStyle=palette.orb;
   ctx.beginPath();ctx.arc(orbX,190,62,0,Math.PI*2);ctx.fill();
+  drawPlanetSurface(ctx,planet,orbX,190);
   ctx.fillStyle='rgba(255,255,255,.17)';
   ctx.fillRect(orbX-28,156,34,8);ctx.fillRect(orbX+18,208,20,7);
   ctx.fillStyle=palette.orbit;
@@ -125,6 +126,123 @@ function drawPlanetWorld(ctx,camera,time,planet,centerX){
   }
   drawAlienFlora(ctx,time,palette,centerX);
   ctx.restore();
+}
+
+export function drawPlanetSurface(ctx,planet,x,y,scale=1){
+  if(planet==='home')return;
+  const palette=planetPalettes[planet]||planetPalettes.about;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(scale,scale);
+  ctx.beginPath();ctx.arc(0,0,62,0,Math.PI*2);ctx.clip();
+  if(planet==='projects')drawProjectsSurface(ctx,palette);
+  else if(planet==='skills')drawSkillsSurface(ctx,palette);
+  else if(planet==='contact')drawContactSurface(ctx,palette);
+  else drawAboutSurface(ctx,palette);
+  ctx.restore();
+}
+
+function tracePixelShape(ctx,points){
+  ctx.beginPath();
+  ctx.moveTo(points[0][0],points[0][1]);
+  for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
+  ctx.closePath();
+}
+
+function fillPixelShape(ctx,points,color){
+  ctx.fillStyle=color;
+  tracePixelShape(ctx,points);
+  ctx.fill();
+}
+
+function drawAboutSurface(ctx,palette){
+  fillPixelShape(ctx,[
+    [-42,-40],[-24,-40],[-24,-34],[-9,-34],[-9,-20],[-20,-20],
+    [-20,-11],[-38,-11],[-38,-18],[-47,-18]
+  ],palette.top);
+  fillPixelShape(ctx,[[-39,-35],[-24,-35],[-24,-31],[-16,-31],[-16,-25],[-34,-25]],palette.accent);
+  drawPixelCrater(ctx,-23,-17,32,24,palette);
+  drawPixelCrater(ctx,23,19,22,18,palette);
+  drawPixelCrater(ctx,12,-43,16,12,palette);
+  ctx.fillStyle=palette.accent;
+  ctx.fillRect(-48,25,12,4);ctx.fillRect(39,-29,13,4);
+  ctx.fillRect(-7,42,17,4);ctx.fillRect(44,4,5,11);
+}
+
+function drawPixelCrater(ctx,x,y,width,height,palette){
+  const halfWidth=Math.floor(width/2),halfHeight=Math.floor(height/2);
+  ctx.save();ctx.translate(x,y);
+  fillPixelShape(ctx,[
+    [-halfWidth+5,-halfHeight],[-4,-halfHeight],[-4,-halfHeight+4],
+    [halfWidth-5,-halfHeight+4],[halfWidth-5,-halfHeight+8],
+    [halfWidth,-halfHeight+8],[halfWidth,halfHeight-5],
+    [halfWidth-6,halfHeight-5],[halfWidth-6,halfHeight],
+    [-halfWidth+4,halfHeight],[-halfWidth+4,halfHeight-5],
+    [-halfWidth,halfHeight-5],[-halfWidth,-halfHeight+5],
+    [-halfWidth+5,-halfHeight+5]
+  ],palette.top);
+  fillPixelShape(ctx,[
+    [-halfWidth+5,-halfHeight+6],[-3,-halfHeight+6],[-3,-halfHeight+9],
+    [halfWidth-8,-halfHeight+9],[halfWidth-8,-halfHeight+12],
+    [halfWidth-3,-halfHeight+12],[halfWidth-3,halfHeight-8],
+    [halfWidth-9,halfHeight-8],[halfWidth-9,halfHeight-4],
+    [-halfWidth+7,halfHeight-4],[-halfWidth+7,halfHeight-8],
+    [-halfWidth+5,halfHeight-8]
+  ],palette.soil);
+  ctx.fillStyle=palette.accent;
+  ctx.fillRect(-halfWidth+7,-halfHeight+2,Math.max(4,halfWidth-9),3);
+  ctx.restore();
+}
+
+function drawProjectsSurface(ctx,palette){
+  const bands=[
+    {y:-47,h:9,color:palette.ground,alpha:.72},
+    {y:-34,h:8,color:palette.top,alpha:.88},
+    {y:-18,h:11,color:palette.accent,alpha:.78},
+    {y:1,h:10,color:palette.ground,alpha:.8},
+    {y:18,h:8,color:palette.top,alpha:.84},
+    {y:33,h:8,color:palette.orbit,alpha:.76}
+  ];
+  for(const band of bands){
+    ctx.globalAlpha=band.alpha;ctx.fillStyle=band.color;
+    ctx.fillRect(-62,band.y,124,band.h);
+  }
+  ctx.globalAlpha=.94;
+  ctx.fillStyle=palette.accent;
+  ctx.fillRect(-42,-26,20,4);ctx.fillRect(13,-6,32,4);
+  ctx.fillRect(-18,26,24,4);ctx.fillRect(39,7,9,4);
+  ctx.globalAlpha=1;
+}
+
+function drawSkillsSurface(ctx,palette){
+  fillPixelShape(ctx,[[-47,-20],[-38,-34],[-25,-38],[-13,-33],[-7,-23],[-14,-11],[-29,-8],[-40,-12]],palette.top);
+  fillPixelShape(ctx,[[5,-37],[21,-42],[34,-35],[38,-22],[29,-13],[14,-17],[8,-26]],palette.ground);
+  fillPixelShape(ctx,[[-9,-5],[6,-13],[21,-7],[28,5],[19,18],[3,22],[-10,13]],palette.ground);
+  fillPixelShape(ctx,[[-43,14],[-31,9],[-21,15],[-18,28],[-29,38],[-43,32],[-48,23]],palette.accent);
+  fillPixelShape(ctx,[[29,19],[43,14],[50,21],[46,34],[34,39],[25,31]],palette.top);
+  ctx.globalAlpha=.92;ctx.fillStyle=palette.orbit;
+  ctx.fillRect(-27,-27,10,4);ctx.fillRect(15,-31,11,4);
+  ctx.fillRect(-2,4,12,4);ctx.fillRect(35,25,8,4);
+  ctx.globalAlpha=.7;ctx.fillStyle=palette.soil;
+  ctx.fillRect(-38,1,7,4);ctx.fillRect(22,-2,8,4);ctx.fillRect(-13,31,9,4);
+  ctx.globalAlpha=1;
+}
+
+function drawContactSurface(ctx,palette){
+  ctx.globalAlpha=.72;
+  fillPixelShape(ctx,[[-42,-27],[-30,-39],[-13,-39],[-6,-31],[-11,-20],[-23,-17],[-30,-10],[-42,-14]],palette.ground);
+  fillPixelShape(ctx,[[12,-40],[27,-37],[38,-27],[35,-15],[22,-12],[14,-20]],palette.top);
+  fillPixelShape(ctx,[[-7,-9],[9,-19],[24,-15],[31,-4],[24,8],[11,12],[1,6],[-12,8],[-18,-2]],palette.top);
+  fillPixelShape(ctx,[[-43,13],[-30,8],[-18,16],[-16,29],[-27,39],[-42,33]],palette.orbit);
+  fillPixelShape(ctx,[[21,18],[35,14],[45,22],[41,37],[28,42],[18,33]],palette.ground);
+  ctx.globalAlpha=.92;ctx.fillStyle=palette.accent;
+  ctx.fillRect(-32,-29,8,5);ctx.fillRect(21,-31,7,4);
+  ctx.fillRect(-5,-1,7,5);ctx.fillRect(30,26,8,5);
+  ctx.fillRect(-37,23,5,4);ctx.fillRect(4,34,7,4);
+  ctx.globalAlpha=.66;ctx.fillStyle=palette.soil;
+  ctx.fillRect(-25,-4,8,5);ctx.fillRect(11,21,6,5);
+  ctx.fillRect(39,-5,7,4);ctx.fillRect(-8,45,9,4);
+  ctx.globalAlpha=1;
 }
 
 function drawAlienRidges(ctx,cameraX,w,palette){
